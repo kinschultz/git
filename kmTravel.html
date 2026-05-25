@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    #<script type="text/javascript">
+    #window._AMapSecurityConfig = {
+    #    securityJsCode: '安全秘钥'  // 可选，如果启用安全模式
+    #}
+</script>
+<script src="https://webapi.amap.com/maps?v=2.0&key=11aa2cf3a6ccd48c2967de49c368bcca&plugin=AMap.Walking,AMap.Transfer,AMap.Driving,AMap.Riding"></script>
+<!-- 引入UI组件库（可选，用于更好看的控件） -->
+<script src="https://webapi.amap.com/ui/1.1/main.js"></script>
+<link rel="stylesheet" href="https://webapi.amap.com/ui/1.1/themes/default.css" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>武汉3天江景夜景观光攻略 - kmTravel</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        :root {
+            --primary: #1a237e;
+            --secondary: #3949ab;
+            --accent: #00bcd4;
+            --light: #f5f7ff;
+            --dark: #121212;
+            --success: #4caf50;
+            --warning: #ff9800;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        /* 头部样式 */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem 0;
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .logo i {
+            font-size: 2.5rem;
+            color: var(--accent);
+        }
+        
+        .logo h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: var(--accent);
+        }
+        
+        .weather-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px 25px;
+            border-radius: 12px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .weather-info h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        
+        .weather-details {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9rem;
+        }
+        
+        /* 主要内容区域 */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        /* 行程卡片 */
+        .itinerary-section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .section-title i {
+            color: var(--accent);
+            font-size: 1.5rem;
+        }
+        
+        .day-card {
+            background: var(--light);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--secondary);
+            transition: transform 0.3s ease;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        
+        .day-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .day-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .day-tag {
+            background: var(--secondary);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .time-slot {
+            display: flex;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .time {
+            font-weight: 600;
+            color: var(--secondary);
+            min-width: 80px;
+        }
+        
+        .activity {
+            flex: 1;
+        }
+        
+        .activity h4 {
+            margin-bottom: 5px;
+            color: var(--dark);
+        }
+        
+        .transport {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e8f4fd;
+            color: #1976d2;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+        
+        /* 地图容器 */
+      <div id="map" style="width:100%; height:500px; border-radius:10px;"></div>
+
+<!-- 添加一个隐藏的坐标数据容器 -->
+<div id="coordinates-data" style="display:none;">
+    <!-- 各景点坐标（武汉地区真实坐标） -->
+    <div class="coordinate" data-name="汉口江滩" data-lng="114.3000" data-lat="30.5900" data-day="1"></div>
+    <div class="coordinate" data-name="知音号码头" data-lng="114.3050" data-lat="30.5850" data-day="1"></div>
+    <div class="coordinate" data-name="江汉路" data-lng="114.2900" data-lat="30.5800" data-day="1"></div>
+    <div class="coordinate" data-name="东湖绿道" data-lng="114.3700" data-lat="30.5500" data-day="2"></div>
+    <div class="coordinate" data-name="武汉大学" data-lng="114.3600" data-lat="30.5400" data-day="2"></div>
+    <div class="coordinate" data-name="楚河汉街" data-lng="114.3400" data-lat="30.5600" data-day="2"></div>
+    <div class="coordinate" data-name="昙华林" data-lng="114.3100" data-lat="30.5400" data-day="3"></div>
+    <div class="coordinate" data-name="长江大桥" data-lng="114.2900" data-lat="30.5500" data-day="3"></div>
+    <div class="coordinate" data-name="户部巷" data-lng="114.3000" data-lat="30.5450" data-day="3"></div>
+</div>
+        
+        #map {
+            width: 100%;
+            height: 500px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .map-controls {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        
+        .map-btn {
+            background: var(--light);
+            border: 1px solid #ddd;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .map-btn:hover {
+            background: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        /* 景点卡片区 */
+        .attractions-section {
+            grid-column: 1 / -1;
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+        }
+        
+        .attractions-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .attraction-card {
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+            background: white;
+        }
+        
+        .attraction-card:hover {
+            transform: translateY(-10px);
+        }
+        
+        .card-img {
+            height: 200px;
+            width: 100%;
+            object-fit: cover;
+        }
+        
+        .card-content {
+            padding: 20px;
+        }
+        
+        .card-content h4 {
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .card-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 15px 0;
+        }
+        
+        .tag {
+            background: #e8f4fd;
+            color: #1976d2;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .tag.night {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .tag.river {
+            background: #e0f2f1;
+            color: #00796b;
+        }
+        
+        /* 底部 */
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 30px 0;
+            margin-top: 40px;
+            border-radius: 20px 20px 0 0;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 30px;
+        }
+        
+        .footer-section h3 {
+            margin-bottom: 15px;
+            color: var(--accent);
+        }
+        
+        .tips-list {
+            list-style: none;
+        }
+        
+        .tips-list li {
+            margin-bottom: 10px;
+            padding-left: 20px;
+            position: relative;
+        }
+        
+        .tips-list li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            margin-top: 20px;
+            border-top: 1px solid #444;
+            color: #aaa;
+            font-size: 0.9rem;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 576px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+                text-align: center;
+            }
+            
+            .attractions-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .day-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 头部区域 -->
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <div>
+                        <h1>武汉江景<span>夜游</span>攻略</h1>
+                        <p>3天精致行程 · 公共交通 · 傍晚夜景体验</p>
+                    </div>
+                </div>
+                <div class="weather-info">
+                    <h3><i class="fas fa-cloud-sun"></i> 武汉天气预报</h3>
+                    <div class="weather-details">
+                        <div>
+                            <p><strong>今日天气</strong></p>
+                            <p id="weather-today">加载中...</p>
+                        </div>
+                        <div>
+                            <p><strong>明日预报</strong></p>
+                            <p id="weather-tomorrow">加载中...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <div class="container">
+        <div class="main-content">
+            <!-- 行程规划 -->
+            <section class="itinerary-section">
+                <div class="section-title">
+                    <i class="far fa-calendar-alt"></i>
+                    <h2>3天行程规划</h2>
+                </div>
+                
+                <!-- 第一天 -->
+                <div class="day-card">
+                    <div class="day-header">
+                        <h3 class="day-title">第一天：汉口江滩 + 江汉路 + 知音号</h3>
+                        <span class="day-tag">江景夜景专线</span>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">14:00-15:30</div>
+                        <div class="activity">
+                            <h4>抵达武汉，入住酒店</h4>
+                            <p>建议入住汉口江滩附近酒店，方便晚上观景</p>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">16:00-18:30</div>
+                        <div class="activity">
+                            <h4>汉口江滩漫步</h4>
+                            <p>欣赏长江景色，观看傍晚江景，江风拂面</p>
+                            <div class="transport">
+                                <i class="fas fa-bus"></i> 公交：乘坐观光1路到"汉口江滩"站
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">19:00-20:30</div>
+                        <div class="activity">
+                            <h4>江汉路步行街晚餐</h4>
+                            <p>品尝武汉特色小吃：热干面、豆皮、鸭脖</p>
+                            <div class="transport">
+                                <i class="fas fa-subway"></i> 地铁：2号线"江汉路"站
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">21:00-22:30</div>
+                        <div class="activity">
+                            <h4>知音号游船夜游</h4>
+                            <p>沉浸式长江夜游体验，欣赏两岸灯光秀</p>
+                            <div class="transport">
+                                <i class="fas fa-ship"></i> 游船：知音号码头登船
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 第二天 -->
+                <div class="day-card">
+                    <div class="day-header">
+                        <h3 class="day-title">第二天：东湖 + 武汉大学 + 楚河汉街</h3>
+                        <span class="day-tag">湖光山色+夜景</span>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">09:00-12:00</div>
+                        <div class="activity">
+                            <h4>东湖绿道骑行</h4>
+                            <p>环东湖骑行，欣赏湖光山色，推荐听涛景区</p>
+                            <div class="transport">
+                                <i class="fas fa-bus"></i> 公交：乘坐14路到"东湖路梨园"站
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">12:30-14:00</div>
+                        <div class="activity">
+                            <h4>武汉大学午餐</h4>
+                            <p>在武大校园内用餐，感受校园文化氛围</p>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">14:30-17:00</div>
+                        <div class="activity">
+                            <h4>武汉大学参观</h4>
+                            <p>游览老斋舍、樱花大道、珞珈山（非樱花季节也值得一看）</p>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">18:00-20:00</div>
+                        <div class="activity">
+                            <h4>楚河汉街晚餐</h4>
+                            <p>现代化商业街，晚餐选择丰富，建筑夜景漂亮</p>
+                            <div class="transport">
+                                <i class="fas fa-subway"></i> 地铁：4号线"楚河汉街"站
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">20:30-21:30</div>
+                        <div class="activity">
+                            <h4>楚河汉街夜景</h4>
+                            <p>欣赏汉街灯光和楚河夜景，拍照打卡</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 第三天 -->
+                <div class="day-card">
+                    <div class="day-header">
+                        <h3 class="day-title">第三天：昙华林 + 长江大桥 + 户部巷</h3>
+                        <span class="day-tag">文艺+日落江景</span>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">09:30-12:00</div>
+                        <div class="activity">
+                            <h4>昙华林文艺街区</h4>
+                            <p>文艺小店、历史建筑、咖啡馆，适合悠闲漫步</p>
+                            <div class="transport">
+                                <i class="fas fa-bus"></i> 公交：乘坐43路到"中山路螃蟹岬"站
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">12:30-14:00</div>
+                        <div class="activity">
+                            <h4>户部巷午餐</h4>
+                            <p>武汉著名小吃街，品尝当地特色美食</p>
+                            <div class="transport">
+                                <i class="fas fa-walking"></i> 步行：从昙华林步行15分钟
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">15:00-17:30</div>
+                        <div class="activity">
+                            <h4>武汉长江大桥</h4>
+                            <p>步行长江大桥，俯瞰长江，观赏两岸风光</p>
+                            <div class="transport">
+                                <i class="fas fa-walking"></i> 步行：从户部巷步行10分钟
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">18:00-19:30</div>
+                        <div class="activity">
+                            <h4">长江大桥日落</h4>
+                            <p>在长江大桥或江滩观看长江日落，金色江景</p>
+                        </div>
+                    </div>
+                    
+                    <div class="time-slot">
+                        <div class="time">20:00以后</div>
+                        <div class="activity">
+                            <h4>返回酒店/返程</h4>
+                            <p>整理行李，根据航班/车次时间安排返程</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- 地图区域 -->
+            <section class="map-section">
+                <div class="section-title">
+                    <i class="fas fa-map-marked-alt"></i>
+                    <h2>旅游路线地图</h2>
+                </div>
+                
+                <div id="map">
+                    <!-- 地图将在这里渲染 -->
+                    <div style="display: flex; align-items: center; justify-content: center; height: 100%; background: #f5f7ff; color: #666; border-radius: 10px;">
+                        <div style="text-align: center; padding: 20px;">
+                            <i class="fas fa-map" style="font-size: 3rem; margin-bottom: 15px; color: #aaa;"></i>
+                            <h3>交互式地图</h3>
+                            <p>实际应用中可集成高德/百度地图API</p>
+                            <p>显示景点位置和路线规划</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="map-controls">
+                    <button class="map-btn" onclick="showDayRoute(1)">
+                        <i class="fas fa-route"></i> 第一天路线
+                    </button>
+                    <button class="map-btn" onclick="showDayRoute(2)">
+                        <i class="fas fa-route"></i> 第二天路线
+                    </button>
+                    <button class="map-btn" onclick="showDayRoute(3)">
+                        <i class="fas fa-route"></i> 第三天路线
+                    </button>
+                    <button class="map-btn" onclick="showAllAttractions()">
+                        <i class="fas fa-map-pin"></i> 所有景点
+                    </button>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px; color: #333;">地图使用说明：</h4>
+                    <ul style="padding-left: 20px; color: #555;">
+                        <li>点击上方按钮查看每日路线</li>
+                        <li>红色标记：第一天景点 | 蓝色标记：第二天景点 | 绿色标记：第三天景点</li>
+                        <li">实际地图需申请地图API密钥进行集成</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <!-- 景点卡片区 -->
+            <section class="attractions-section">
+                <div class="section-title">
+                    <i class="fas fa-images"></i>
+                    <h2>主要景点介绍</h2>
+                </div>
+                
+                <div class="attractions-grid">
+                    <!-- 景点卡片1 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1592210454359-9043f067919b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="汉口江滩" class="card-img">
+                        <div class="card-content">
+                            <h4>汉口江滩</h4>
+                            <p>武汉的标志性江滩公园，傍晚时分长江景色最美，适合散步、观景、拍照。</p>
+                            <div class="card-tags">
+                                <span class="tag river">江景</span>
+                                <span class="tag night">夜景</span>
+                                <span class="tag">免费</span>
+                            </div>
+                            <p><strong>最佳时间：</strong>17:00-19:00（傍晚）</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 景点卡片2 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1551605813-8fe5c6d39d4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="知音号游船" class="card-img">
+                        <div class="card-content">
+                            <h4>知音号游船</h4>
+                            <p>沉浸式长江夜游体验，复古游船带你穿越时光，欣赏两岸璀璨灯光秀。</p>
+                            <div class="card-tags">
+                                <span class="tag night">夜景</span>
+                                <span class="tag river">江景</span>
+                                <span class="tag">演出</span>
+                            </div>
+                            <p><strong>演出时间：</strong>19:30-21:00（需提前购票）</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 景点卡片3 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1587332066582-21dd50b75c1b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="东湖绿道" class="card-img">
+                        <div class="card-content">
+                            <h4>东湖绿道</h4>
+                            <p>世界级绿道，环湖骑行或漫步，欣赏湖光山色，感受自然与城市的和谐。</p>
+                            <div class="card-tags">
+                                <span class="tag">自然</span>
+                                <span class="tag">骑行</span>
+                                <span class="tag">免费</span>
+                            </div>
+                            <p><strong>推荐活动：</strong>骑行、散步、拍照</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 景点卡片4 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1544984243-ec57ea16fe25?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="楚河汉街" class="card-img">
+                        <div class="card-content">
+                            <h4>楚河汉街</h4>
+                            <p>现代商业街区，民国风格建筑，夜晚灯光璀璨，适合晚餐和夜景拍摄。</p>
+                            <div class="card-tags">
+                                <span class="tag night">夜景</span>
+                                <span class="tag">购物</span>
+                                <span class="tag">美食</span>
+                            </div>
+                            <p><strong>最佳时间：</strong>18:00-21:00（夜晚）</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 景点卡片5 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1597040663342-45b6af3e91c2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="长江大桥" class="card-img">
+                        <div class="card-content">
+                            <h4>武汉长江大桥</h4>
+                            <p>"万里长江第一桥"，步行桥上可观赏长江全景，日落时分景色尤为壮观。</p>
+                            <div class="card-tags">
+                                <span class="tag river">江景</span>
+                                <span class="tag">日落</span>
+                                <span class="tag">免费</span>
+                            </div>
+                            <p><strong>最佳时间：</strong>日出或日落时分</p>
+                        </div>
+                    </div>
+                    
+                    <!-- 景点卡片6 -->
+                    <div class="attraction-card">
+                        <img src="https://images.unsplash.com/photo-1521295121783-8a321d551ad2?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="昙华林" class="card-img">
+                        <div class="card-content">
+                            <h4>昙华林</h4>
+                            <p>文艺历史街区，保留了许多老建筑，布满咖啡馆、书店和手工艺品店。</p>
+                            <div class="card-tags">
+                                <span class="tag">文艺</span>
+                                <span class="tag">历史</span>
+                                <span class="tag">休闲</span>
+                            </div>
+                            <p><strong>适合：</strong>文艺青年、拍照、休闲漫步</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- 页脚 -->
+    <footer>
+        <script type="text/javascript">
+// 等待页面加载完成
+window.onload = function() {
+    // 检查是否已加载高德地图API
+    if (typeof AMap === 'undefined') {
+        console.error('高德地图API未加载，请检查API密钥是否正确');
+        document.getElementById('map').innerHTML =
+            '<div style="text-align:center; padding:50px; color:#666;">' +
+            '<i class="fas fa-exclamation-triangle" style="font-size:3rem; color:#ff9800;"></i>' +
+            '<h3>地图加载失败</h3><p>请检查API密钥配置</p></div>';
+        return;
+    }
+
+    // 初始化地图
+    var map = new AMap.Map('map', {
+        zoom: 12,  // 缩放级别
+        center: [114.305, 30.585],  // 初始中心点（武汉市中心）
+        viewMode: '2D',  // 使用2D视图
+        mapStyle: 'amap://styles/light',  // 浅色地图样式
+    });
+
+    // 添加缩放控件
+    map.addControl(new AMap.Scale());
+    map.addControl(new AMap.ToolBar());
+
+    // 景点数据
+    var attractions = {
+        day1: [
+            {name: "汉口江滩", lnglat: [114.3000, 30.5900]},
+            {name: "知音号码头", lnglat: [114.3050, 30.5850]},
+            {name: "江汉路", lnglat: [114.2900, 30.5800]}
+        ],
+        day2: [
+            {name: "东湖绿道", lnglat: [114.3700, 30.5500]},
+            {name: "武汉大学", lnglat: [114.3600, 30.5400]},
+            {name: "楚河汉街", lnglat: [114.3400, 30.5600]}
+        ],
+        day3: [
+            {name: "昙华林", lnglat: [114.3100, 30.5400]},
+            {name: "长江大桥", lnglat: [114.2900, 30.5500]},
+            {name: "户部巷", lnglat: [114.3000, 30.5450]}
+        ]
+    };
+
+    // 颜色定义
+    var dayColors = {
+        day1: '#FF5252',  // 红色
+        day2: '#2196F3',  // 蓝色
+        day3: '#4CAF50'   // 绿色
+    };
+
+    // 存储标记和路线对象
+    var markers = [];
+    var polylines = [];
+
+    // 显示指定天的景点
+    window.showDayRoute = function(day) {
+        // 清除之前的标记和路线
+        clearMap();
+
+        var dayAttractions = attractions['day' + day];
+        var color = dayColors['day' + day];
+
+        // 添加标记
+        dayAttractions.forEach(function(attraction, index) {
+            var marker = new AMap.Marker({
+                position: attraction.lnglat,
+                title: attraction.name,
+                map: map,
+                icon: new AMap.Icon({
+                    size: new AMap.Size(36, 36),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_' +
+                           (['r', 'b', 'g'][day-1]) + '.png',
+                    imageSize: new AMap.Size(36, 36)
+                })
+            });
+
+            // 信息窗口
+            var infoWindow = new AMap.InfoWindow({
+                content: '<div style="padding:10px;">' +
+                         '<h4 style="margin:0; color:' + color + '">' + attraction.name + '</h4>' +
+                         '<p>第' + day + '天行程</p>' +
+                         '<p>坐标：' + attraction.lnglat.join(', ') + '</p>' +
+                         '</div>',
+                offset: new AMap.Pixel(0, -30)
+            });
+
+            marker.on('click', function() {
+                infoWindow.open(map, marker.getPosition());
+            });
+
+            markers.push(marker);
+        });
+
+        // 绘制路线
+        if (dayAttractions.length > 1) {
+            var path = dayAttractions.map(function(attraction) {
+                return attraction.lnglat;
+            });
+
+            var polyline = new AMap.Polyline({
+                path: path,
+                borderWeight: 2,
+                strokeColor: color,
+                strokeOpacity: 0.8,
+                strokeWeight: 4,
+                lineJoin: 'round',
+                map: map
+            });
+
+            polylines.push(polyline);
+        }
+
+        // 调整地图视野
+        if (dayAttractions.length > 0) {
+            map.setFitView();
+        }
+
+        // 显示提示
+        showMessage('已显示第' + day + '天行程路线，共' + dayAttractions.length + '个景点');
+    };
+
+    // 显示所有景点
+    window.showAllAttractions = function() {
+        clearMap();
+
+        var allAttractions = [];
+        Object.keys(attractions).forEach(function(day) {
+            attractions[day].forEach(function(attraction) {
+                allAttractions.push(attraction);
+            });
+        });
+
+        // 添加所有标记
+        allAttractions.forEach(function(attraction, index) {
+            var marker = new AMap.Marker({
+                position: attraction.lnglat,
+                title: attraction.name,
+                map: map,
+                icon: new AMap.Icon({
+                    size: new AMap.Size(30, 30),
+                    image: 'https://webapi.amap.com/theme/v1.3/markers/n/mark_b.png',
+                    imageSize: new AMap.Size(30, 30)
+                })
+            });
+
+            markers.push(marker);
+        });
+
+        // 调整视野
+        if (allAttractions.length > 0) {
+            map.setFitView();
+        }
+
+        showMessage('已显示所有景点，共' + allAttractions.length + '个标记');
+    };
+
+    // 清除地图上的标记和路线
+    function clearMap() {
+        markers.forEach(function(marker) {
+            map.remove(marker);
+        });
+        polylines.forEach(function(polyline) {
+            map.remove(polyline);
+        });
+        markers = [];
+        polylines = [];
+    }
+
+    // 显示提示信息
+    function showMessage(msg) {
+        var messageDiv = document.getElementById('map-message');
+        if (!messageDiv) {
+            messageDiv = document.createElement('div');
+            messageDiv.id = 'map-message';
+            messageDiv.style.cssText = 'position:absolute; top:10px; left:50%; transform:translateX(-50%); ' +
+                                      'background:rgba(0,0,0,0.8); color:white; padding:10px 20px; ' +
+                                      'border-radius:5px; z-index:999; display:none;';
+            document.getElementById('map').appendChild(messageDiv);
+        }
+
+        messageDiv.innerHTML = msg;
+        messageDiv.style.display = 'block';
+
+        setTimeout(function() {
+            messageDiv.style.display = 'none';
+        }, 3000);
+    }
+
+    // 默认显示第一天路线
+    setTimeout(function() {
+        showDayRoute(1);
+    }, 1000);
+};
+</script>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h3>旅行小贴士</h3>
+                    <ul class="tips-list">
+                        <li>武汉公共交通发达，建议使用"武汉通"公交卡或手机支付</li>
+                        <li>傍晚江边风大，建议带件外套</li>
+                        <li>提前查看知音号游船票务信息，周末票源紧张</li>
+                        <li>武汉饮食偏辣，不吃辣的朋友点餐时请说明</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>公共交通建议</h3>
+                    <ul class="tips-list">
+                        <li>下载"武汉地铁"APP查询地铁路线</li>
+                        <li>公交可使用支付宝/微信乘车码</li>
+                        <li>景区间建议乘坐地铁，避免堵车</li>
+                        <li>晚间公共交通运营至23:00左右</li>
+                    </ul>
+                </div>
+                
+                <div class="footer-section">
+                    <h3>行程特点</h3>
+                    <ul class="tips-list">
+                        <li>避开黄鹤楼等拥挤景点</li>
+                        <li>重点安排傍晚和夜景体验</li>
+                        <li>保证充足休息时间</li>
+                        <li>全程使用公共交通</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="copyright">
+                <p>© 2023 kmTravel武汉江景夜游攻略 | 设计：简约美观卡片式 | 行程时长：3天</p>
+                <p>注：本页面为旅游攻略展示页面，实际出行请根据天气和实际情况调整</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 模拟天气数据
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟获取天气数据
+            setTimeout(() => {
+                document.getElementById('weather-today').innerHTML = 
+                    '🌤️ 晴转多云 18-25°C<br>东北风3-4级';
+                document.getElementById('weather-tomorrow').innerHTML = 
+                    '☀️ 晴 19-27°C<br>东南风2-3级';
+            }, 500);
+            
+            // 设置地图交互功能
+            window.showDayRoute = function(day) {
+                alert(`显示第${day}天行程路线\n实际应用中可集成地图API显示具体路线`);
+            };
+            
+            window.showAllAttractions = function() {
+                alert('显示所有景点位置标记\n实际应用中可集成地图API显示标记点');
+            };
+            
+            // 为景点卡片添加悬停效果
+            const cards = document.querySelectorAll('.attraction-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-10px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // 为行程卡片添加点击效果
+            const dayCards = document.querySelectorAll('.day-card');
+            dayCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const title = this.querySelector('.day-title').textContent;
+                    alert(`查看"${title}"的详细地图路线`);
+                });
+            });
+        });
+        
+        // 地图交互模拟
+        console.log(`地图集成提示：
+        要集成真实地图，需要：
+        1. 申请高德地图或百度地图API密钥
+        2. 在HTML中引入地图JS SDK
+        3. 使用以下坐标标记景点：
+           - 汉口江滩: 114.300, 30.590
+           - 知音号码头: 114.305, 30.585
+           - 东湖绿道: 114.370, 30.550
+           - 楚河汉街: 114.340, 30.560
+           - 长江大桥: 114.290, 30.550
+           - 昙华林: 114.310, 30.540`);
+    </script>
+</body>
+</html>
